@@ -17,8 +17,6 @@
   "files": [
     "dist/*.js",
     "dist/*.d.ts",
-    "skills/tixbit/SKILL.md",
-    "skills/tixbit-selling/**",
     "README.md",
     "LICENSE"
   ],

@@ -221,10 +221,10 @@ Quantity/seat edits, relisting, payout setup, payments and fulfillment are not
 supported. Quantity is 1–20 and USD unit price is 100–5,000,000 integer cents;
 marketplace eligibility and sale-state checks still apply.
 
-The distributable [seller skill](skills/tixbit-selling/SKILL.md) includes exact
-workflows, installation and troubleshooting. Copy the complete directory into
-your agent's skills directory; the complete skill is included in the seller-capable
-npm package.
+The [seller skill](https://github.com/tixbit/skills/tree/main/skills/tixbit-selling)
+includes exact workflows, installation and troubleshooting. Install it with the
+buyer skill from [tixbit/skills](https://github.com/tixbit/skills):
+`npx skills add tixbit/skills`.
 
 MPP `purchase` retains the official mppx path but now requires `--confirm`, `--max-price`, and an explicit `--idempotency-key` before wallet loading. Its challenge hook checks the pathUSD atomic amount before any credential is created, rejects unknown assets/recurring intents, and permits only one payment challenge. The cap covers the ticket charge; network fees, if any, are managed separately by the wallet. SDK callers who inject their own `paymentFetch` own its authorization policy: use `assertMppChallenge` in `onChallenge` as shown below and get user approval before calling `purchaseTickets`. Do not register credential-producing event handlers that bypass this hook.
 
