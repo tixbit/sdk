@@ -132,8 +132,8 @@ describe("mocked CLI wiring", () => {
     const login = run(["sell", "login"]);
     expect(login.status).toBe(0);
     const signIn = new URL(login.data.signInUrl);
-    expect(signIn.origin).toBe("https://mcp.tixbit.com");
-    expect(signIn.searchParams.get("client_id")).toMatch(/^tixbit-client\./);
+    expect(signIn.origin).toBe("https://clerk.tixbit.com");
+    expect(signIn.searchParams.get("client_id")).toBe("6Hbz4QkRroJhKC6J");
     expect(signIn.searchParams.get("redirect_uri")).toBe("https://mcp.tixbit.com/cli/callback");
     expect(signIn.searchParams.get("scope")).toBe("mcp:read inventory:read seller:write");
     expect(login.calls).toHaveLength(0);

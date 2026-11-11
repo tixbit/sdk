@@ -114,23 +114,23 @@ describe("CLI seller OAuth PKCE", () => {
     const started = await client.startLogin();
     const url = new URL(started.signInUrl);
     expect(url.searchParams.get("client_id")).toBe(DEFAULT_SELLER_CLIENT_ID);
-    expect(DEFAULT_SELLER_CLIENT_ID).toMatch(/^tixbit-client\./);
     expect(fetcher).not.toHaveBeenCalled();
   });
   it("binds HTTPS callback, state, S256, resource and scopes; stores token privately and logs out", async () => {
     const { client, store, fetcher, dir } = await setup();
     const started = await client.startLogin(`tixbit-client.${"a".repeat(1000)}.signature`);
     const auth = new URL(started.signInUrl);
-    expect(auth.origin).toBe(SELLER_ORIGIN);
-    expect(auth.pathname).toBe("/api/oauth/authorize");
+    expect(auth.origin).toBe("https://clerk.tixbit.com");
+    expect(auth.pathname).toBe("/oauth/authorize");
     expect(auth.searchParams.get("redirect_uri")).toBe(SELLER_CALLBACK);
     expect(auth.searchParams.get("resource")).toBe(`${SELLER_ORIGIN}/api/mcp`);
     expect(auth.searchParams.get("scope")).toBe(SELLER_SCOPES);
     expect(auth.searchParams.get("code_challenge_method")).toBe("S256");
     expect(started.signInUrl).not.toContain("verifier");
     fetcher.mockResolvedValueOnce(Response.json({ access_token: "secret_fixture", token_type: "Bearer", expires_in: 3600 }));
-    const result = await client.completeLogin(`${SELLER_CALLBACK}?code=code_fixture&state=${auth.searchParams.get("state")}`);
+    const result = await client.completeLogin(`${SELLER_CALLBACK}?code=code_fixture&state=${auth.searchParams.get("state")}&iss=${encodeURIComponent("https://clerk.tixbit.com")}`);
     expect(JSON.stringify(result)).not.toContain("secret_fixture");
+    expect(fetcher.mock.calls[0][0]).toBe("https://clerk.tixbit.com/oauth/token");
     const form = fetcher.mock.calls[0][1].body as URLSearchParams;
     expect(form.get("code_verifier")).toHaveLength(43);
     expect(form.get("resource")).toBe(`${SELLER_ORIGIN}/api/mcp`);

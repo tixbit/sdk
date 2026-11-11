@@ -12,7 +12,7 @@ globalThis.fetch = async (input, init = {}) => {
     if (body.sharedPaymentToken && scenario === "ambiguous") throw new Error("spt_fixture");
     return Response.json({ success: true, data: { listingId: body.listingId, quantity: body.quantity, amountCents: scenario === "overcap" ? 99999 : 2500, currency: "usd", maxAmountCentsSupported: scenario !== "old-server", ...(body.sharedPaymentToken ? { orderId: "order-fixture", status: "fulfilled", sharedPaymentToken: body.sharedPaymentToken } : {}) } });
   }
-  if (url.pathname === "/api/oauth/token") return Response.json({ access_token: "seller_fixture", token_type: "Bearer", expires_in: 3600 });
+  if (url.origin === "https://clerk.tixbit.com" && url.pathname === "/oauth/token") return Response.json({ access_token: "seller_fixture", token_type: "Bearer", expires_in: 3600 });
   if (url.pathname === "/api/seller/confirm") {
     const marker = process.env.TIXBIT_TEST_LOG + ".lost";
     if (scenario === "seller-uncertain" && !existsSync(marker)) { writeFileSync(marker, "1"); throw new Error("seller_fixture"); }

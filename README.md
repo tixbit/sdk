@@ -196,15 +196,12 @@ Preparing creates a review only. `--dry-run` performs local validation without
 login or network requests. Copy `REVIEW_ID` from preparation, then review and
 confirm it. Credentials and private confirmation nonces are saved in private
 files under `~/.config/tixbit/seller`; never print or paste those files into chat.
-The OAuth callback is `https://mcp.tixbit.com/cli/callback`, with resource
-`https://mcp.tixbit.com/api/mcp`. Localhost production redirects are not used.
-
-Operators can provision the public CLI client before account infrastructure is
-enabled using the [explicit offline procedure](https://github.com/tixbit/tixbit-monorepo/blob/main/docs/runbooks/mcp-cli-provisioning.md).
-The fixed-profile command uses the existing signing key, creates no access
-grant, and never changes either client allowlist or production settings. Reuse
-an existing approved matching client when available; provisioning is a separate
-operator action from user sign-in and consent.
+`tixbit sell login` signs in through Clerk at `https://clerk.tixbit.com`, TixBit's
+OAuth server, with PKCE. The callback is `https://mcp.tixbit.com/cli/callback`,
+with resource `https://mcp.tixbit.com/api/mcp`. Localhost production redirects
+are not used. A sign-in lasts one day; run `tixbit sell login` again after it
+expires. Versions before 0.4.1 used MCP's retired OAuth endpoints and can no
+longer sign in.
 
 For repricing use `tixbit sell reprice --file reprice.json`, with
 `{"listingId":"OWNED_ID","priceCents":11000}`. To remove an unsold listing,
@@ -489,7 +486,7 @@ Returns the full URL to the event page on `www.tixbit.com`.
 | `TIXBIT_EMAIL` | Optional alternative to `buy --email` | none |
 | `TIXBIT_LINK_TOKEN` | Optional advanced integration: user-approved Link credential; never an argument | none |
 | `TIXBIT_ACCESS_TOKEN` | Optional advanced integration: signed-in seller user credential, not an API key | none |
-| `TIXBIT_SELLER_CLIENT_ID` | Optional override for the built-in issued public OAuth client ID; not a secret | built-in CLI client |
+| `TIXBIT_SELLER_CLIENT_ID` | Optional override for the built-in public Clerk OAuth client ID; not a secret | built-in CLI client |
 | `TIXBIT_PAYMENT_URL` | Canonical MPP endpoint or loopback QA URL; no credentials, query, fragment, or redirects | `https://mcp.tixbit.com/api/purchase` |
 | `MPPX_PRIVATE_KEY` | Optional mppx account source; prefer the OS keychain | mppx keychain |
 

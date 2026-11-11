@@ -47,7 +47,8 @@ describe("seller CLI mocked browser-to-listing journey", () => {
       const calls = readFileSync(log, "utf8").trim().split("\n").map(line => JSON.parse(line));
       const confirms = calls.filter(c => c.url.endsWith("/confirm"));
       expect(confirms[0].body).toEqual(confirms[1].body);
-      expect(calls.every(c => c.url.startsWith("https://mcp.tixbit.com/"))).toBe(true);
+      expect(calls.every(c => c.url.startsWith("https://mcp.tixbit.com/") || c.url === "https://clerk.tixbit.com/oauth/token")).toBe(true);
+      expect(calls.filter(c => c.url.startsWith("https://clerk.tixbit.com/"))).toHaveLength(1);
       expect(calls.filter(c => c.url.endsWith("/prepare"))).toHaveLength(4);
     } finally { rmSync(dir, { recursive: true, force: true }); }
   }, 30000);

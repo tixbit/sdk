@@ -6,7 +6,9 @@ import { join } from "node:path";
 
 export const SELLER_ORIGIN = "https://mcp.tixbit.com";
 export const SELLER_CALLBACK = `${SELLER_ORIGIN}/cli/callback`;
-export const DEFAULT_SELLER_CLIENT_ID = "tixbit-client.eyJ0eXAiOiJjbGllbnQiLCJpYXQiOjE3OTIxOTI4MDAsImNsaWVudE5hbWUiOiJUaXhCaXQgQ0xJIiwicmVkaXJlY3RVcmlzIjpbImh0dHBzOi8vbWNwLnRpeGJpdC5jb20vY2xpL2NhbGxiYWNrIl0sInNjb3BlIjoibWNwOnJlYWQgaW52ZW50b3J5OnJlYWQgc2VsbGVyOndyaXRlIn0.C9ijXrH07kd2p15Dd1z5yzfVsz4XoBUJI90GP9Rbg7k";
+/** TixBit signs in through Clerk, the OAuth server for mcp.tixbit.com. */
+export const SELLER_AUTH_ORIGIN = "https://clerk.tixbit.com";
+export const DEFAULT_SELLER_CLIENT_ID = "6Hbz4QkRroJhKC6J";
 export const SELLER_SCOPES = "mcp:read inventory:read seller:write";
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const disclosures = ["ada", "twenty_one_plus", "obstructed_view", "limited_view", "standing_room", "aisle_seat"];
@@ -172,7 +174,7 @@ export class SellerClient {
     text(clientId, "clientId", 8192);
     const pending: Pending = { clientId, state: randomBytes(32).toString("base64url"), verifier: randomBytes(32).toString("base64url"), expiresAt: Date.now() + 600000 };
     await this.store.save("login.json", pending);
-    const url = new URL(`${SELLER_ORIGIN}/api/oauth/authorize`);
+    const url = new URL(`${SELLER_AUTH_ORIGIN}/oauth/authorize`);
     for (const [key, value] of Object.entries({ response_type: "code", client_id: clientId, redirect_uri: SELLER_CALLBACK, scope: SELLER_SCOPES, resource: `${SELLER_ORIGIN}/api/mcp`, state: pending.state, code_challenge: createHash("sha256").update(pending.verifier).digest("base64url"), code_challenge_method: "S256" })) url.searchParams.set(key, value);
     return { signInUrl: url.toString(), action: "Open this URL in your browser, sign in and approve seller access. Then run tixbit sell login --complete and paste the full callback URL on stdin. Never paste tokens or browser cookies.", expiresAt: pending.expiresAt };
   }
@@ -183,7 +185,7 @@ export class SellerClient {
     if (url.origin + url.pathname !== SELLER_CALLBACK || url.hash || url.username || url.password || pending.expiresAt <= Date.now() || url.searchParams.get("state") !== pending.state || url.searchParams.getAll("state").length !== 1 || url.searchParams.getAll("code").length !== 1 || !url.searchParams.get("code") || url.searchParams.has("error")) throw new TypeError("Callback URL, state, or login expiry does not match. Run sell login again.");
     await this.store.remove("login.json"); // One exchange attempt only: a lost response may have consumed the code.
     let response: Response;
-    try { response = await this.fetcher(`${SELLER_ORIGIN}/api/oauth/token`, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ grant_type: "authorization_code", client_id: pending.clientId, redirect_uri: SELLER_CALLBACK, resource: `${SELLER_ORIGIN}/api/mcp`, code: url.searchParams.get("code")!, code_verifier: pending.verifier }), redirect: "error", signal: AbortSignal.timeout(30000) }); }
+    try { response = await this.fetcher(`${SELLER_AUTH_ORIGIN}/oauth/token`, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ grant_type: "authorization_code", client_id: pending.clientId, redirect_uri: SELLER_CALLBACK, resource: `${SELLER_ORIGIN}/api/mcp`, code: url.searchParams.get("code")!, code_verifier: pending.verifier }), redirect: "error", signal: AbortSignal.timeout(30000) }); }
     catch { throw new SellerError("LOGIN_EXCHANGE_FAILED", "Could not complete login.", "Run sell login again; do not reuse an uncertain authorization code."); }
     const result = await response.json().catch(() => null) as any;
     await this.store.remove("login.json");
