@@ -78,6 +78,8 @@ tixbit purchase <listing-id> \
 
 `checkout` remains link-only: it creates a `https://www.tixbit.com/checkout/process` URL for browser completion. `purchase` is the separate public MPP machine surface. It uses the official `mppx` client to answer the server's HTTP 402 challenge and currently selects the Tempo one-time charge rail configured by the server.
 
+If you complete payment in the browser, check your order confirmation before taking any further action. Running `purchase` starts a separate purchase. If you lose the confirmation page, verify the original order before retrying.
+
 ### Stripe Link machine checkout
 
 Sign in to Link once, then start a purchase with a total price limit:
